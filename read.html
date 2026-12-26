@@ -1,25 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lire un murmure</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="murmures.js"></script>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h2>Murmure aléatoire</h2>
-    <p id="murmureAffiche">🌙 ...</p>
-    <button onclick="afficherMurmure()">Lire un autre murmure</button>
-    <button onclick="location.href='index.html'">Retour</button>
-  </div>
-  <script>
-    function afficherMurmure() {
-      const murmures = JSON.parse(localStorage.getItem('murmures') || '[]');
-      if (murmures.length === 0) return document.getElementById('murmureAffiche').textContent = "Aucun murmure pour l'instant.";
-      const index = Math.floor(Math.random() * murmures.length);
-      document.getElementById('murmureAffiche').textContent = "🌙 " + murmures[index].text;
-    }
-    afficherMurmure();
-  </script>
+    <div id="murmureAffiche" class="single-read" aria-live="polite">🌙 …</div>
+    <p id="read-status" class="status" role="status"></p>
+    <div class="button-group">
+      <button id="another" type="button" class="button">Lire un autre murmure</button>
+      <a href="index.html" class="button">Retour</a>
+    </div>
+  </main>
 </body>
 </html>
