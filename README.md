@@ -41,9 +41,13 @@ Les tests simulés ne remplacent pas un test de production Supabase/Vercel. Voir
 
 Consulter les messages signalés dans Supabase Table Editor (tables `murmures_reports` et `murmures`), masquer un message en réglant `hidden=true`, supprimer si nécessaire. Définir une fréquence de revue, une procédure de retrait et un moyen de contact avant la diffusion large. Ne pas télécharger les textes par défaut. Les empreintes de contrôle des dépôts sont purgées au-delà de 24 h par la tâche minute ; les empreintes des signalements sont supprimées en cascade avec leur murmure. Les sauvegardes et journaux des prestataires relèvent de leur configuration et de leurs politiques ; aucune garantie de suppression immédiate de toutes les copies.
 
-### V2 (hors V1)
+### V2 — Météo intérieure
 
-À étudier après une V1 réellement testée : mini-IA optionnelle de tonalité, lecture poétique facultative, traitement émotionnel non intrusif. Pas de profilage de personnes ni analyse clinique. Le partage reste la diffusion organique principale.
+- Météo des mots visibles sur 72 heures : Éclaircie, Brume, Pluie, Souffle, Accalmie, état mixte (« Ciel changeant ») et attente (« En suspension »).
+- À la publication, une classification lexicale locale et prudente ajoute une tonalité interne facultative. Une expression floue, mixte ou négative peut rester sans tonalité. Pas d'appel IA supplémentaire, de score émotionnel individuel, de diagnostic ou de véritable calcul quantique.
+- La base ne retient que les messages non masqués et non expirés. Les doublons sont dédupliqués ; un minimum de cinq textes distincts classifiables est requis et une tonalité dominante doit dépasser la moitié de ces textes. Le serveur ne renvoie que l'état symbolique, sans chiffres. Le seuil ne constitue pas une garantie d'anonymat statistique.
+- Les anciens messages V1 ne sont pas classés rétroactivement ; le ton interne est supprimé avec son texte. L'interface masque la météo si le service est indisponible et préserve le reste de la navigation.
+- Migration additive `supabase/003_murmures_weather.sql`, à appliquer une fois avant le déploiement V2. Pas de nouvelle clé ni de nouveau service. Tester V2 sur une branche distincte avec les variables Vercel Preview dédiées.
 
 ## Documentation officielle
 

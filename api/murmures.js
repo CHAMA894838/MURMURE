@@ -1,6 +1,7 @@
 import {rpc, isConfigured} from '../lib/db.js';
 import {reply, jsonBody, sameOrigin, visitorKey, isUUID, cursorFor, parseCursor} from '../lib/http.js';
 import {validateMurmure, checkModeration} from '../lib/moderation.js';
+import {classifyTone, publicWeather} from '../lib/weather.js';
 
 const pageSize=30;
 const visible = row => ({id:row.id,text:row.body,expiresAt:row.expires_at});
@@ -20,6 +21,9 @@ export default async function handler(req,res) {
       if(mode==='config'){
         const contact=process.env.MURMURES_CONTACT_EMAIL || '';
         return reply(res,200,{accepting:isConfigured(),contact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)?contact:null});
+      }
+      if(mode==='weather'){
+        return reply(res,200,{weather:publicWeather(await rpc('murmures_weather'))});
       }
       if(mode==='random'){
         const exclude=query.get('exclude');
@@ -52,7 +56,7 @@ export default async function handler(req,res) {
     if(!await rpc('murmures_allow',{p_hash:hash,p_action:'write'})) return reply(res,429,{error:'Laisse un peu de temps entre tes murmures.'});
     const moderation=await checkModeration(local.text);
     if(!moderation.ok) return reply(res,422,{error:messages[moderation.code]});
-    await rpc('murmures_insert',{p_body:local.text});
+    await rpc('murmures_insert_v2',{p_body:local.text,p_tone:classifyTone(local.text)});
     return reply(res,201,{ok:true});
   }catch(error){
     if(['bad_request','bad_cursor','payload_too_large'].includes(error?.message)||error instanceof SyntaxError) return reply(res,400,{error:'Demande invalide.'});

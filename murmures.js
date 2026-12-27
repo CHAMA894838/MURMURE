@@ -113,3 +113,26 @@ if(wall||reader){
   setInterval(removeExpired,1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){removeExpired();if(wall&&!busy)loadWall(true);if(reader&&!another.disabled)readOne();}});
 }
+
+// Les mots restent prioritaires. Si la météo est indisponible, aucune erreur ne gêne la navigation.
+const weather=$('weather');
+const weatherDescriptions=Object.freeze({
+  attente:['En suspension','Le ciel des murmures se dessine.'],
+  eclaircie:['Éclaircie','Un peu de lumière traverse les mots.'],
+  brume:['Brume','Tout n’a pas besoin d’être clair aujourd’hui.'],
+  pluie:['Pluie','Même la pluie a le droit de tomber.'],
+  souffle:['Souffle','Quelque chose de nouveau prend doucement l’air.'],
+  accalmie:['Accalmie','Les mots trouvent un endroit où se poser.'],
+  changeant:['Ciel changeant','Plusieurs saisons se rencontrent en silence.']
+});
+async function loadWeather(){
+  try {
+    const result=await request('?mode=weather');
+    const state=Object.hasOwn(weatherDescriptions,result.weather)?result.weather:'attente';
+    weather.dataset.weather=state;
+    $('weather-name').textContent=weatherDescriptions[state][0];
+    $('weather-phrase').textContent=weatherDescriptions[state][1];
+    weather.hidden=false;
+  }catch{weather.hidden=true;}
+}
+if(weather)loadWeather();

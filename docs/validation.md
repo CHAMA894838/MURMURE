@@ -31,3 +31,10 @@ Le site original enregistrait les murmures dans localStorage : les anciens texte
 - Tâche Cron active et exécution réussie constatée.
 - Advisors : avis informatifs seulement (RLS sans politique publique intentionnelle, index d'expiration neuf).
 - Le site Vercel et ses variables secrètes restent à relier au projet. Ne pas publier avant les essais réels du parcours complet.
+
+## V2 — météo intérieure
+
+- Migration additive 003 appliquée au projet dédié. Validation SQL transactionnelle réelle : seuil de 5, doublons, masqués et expirés exclus, égalité = ciel changeant, insertion V1 compatible ; aucun texte de test résiduel.
+- Fonctions réservées au serveur : accès anon/authenticated refusé.
+- Tester en Preview : météo initiale En suspension, phrase et halo lisibles sur mobile, réduction des animations, aucun changement de teinte par message individuel. Après au moins cinq nouveaux textes distincts classifiables, observer l’état collectif. Ne pas publier des messages de test sur la production.
+- Les variables secrètes doivent être autorisées sur la nouvelle branche Preview avant déploiement. Aucun nouveau secret requis.

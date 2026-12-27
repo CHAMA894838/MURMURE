@@ -7,7 +7,7 @@ let calls=[], resultFlag=false, canPost=true;
 globalThis.fetch=async (url,options)=>{
  const endpoint=String(url).split('/').at(-1); calls.push({endpoint,body:JSON.parse(options.body),headers:options.headers});
  const row={id:exampleId,body:'Nous sommes ici.',created_at:'2026-12-26T12:00:00Z',expires_at:'2026-12-29T12:00:00Z',visitor_hash:'never expose'};
- const values={murmures_page:[row],murmures_random:[row],murmures_allow:canPost,murmures_insert:exampleId,murmures_report:true,moderations:{results:[{flagged:resultFlag}]}};
+ const values={murmures_page:[row],murmures_random:[row],murmures_allow:canPost,murmures_insert_v2:exampleId,murmures_weather:'accalmie',murmures_report:true,moderations:{results:[{flagged:resultFlag}]}};
  return {ok:true,json:async()=>values[endpoint]};
 };
 async function invoke(method='GET',url='/api/murmures',body=undefined,headers={}){
@@ -30,10 +30,11 @@ test('lecture aléatoire : exclusion de la dernière lecture',async()=>{
 test('publication : modération avant insertion, refus sans insertion',async()=>{
   calls=[];resultFlag=false;
   const res=await invoke('POST','/api/murmures',{text:'Un souffle.'});
-  assert.equal(res.statusCode,201);assert.deepEqual(calls.map(c=>c.endpoint),['murmures_allow','moderations','murmures_insert']);
+  assert.equal(res.statusCode,201);assert.deepEqual(calls.map(c=>c.endpoint),['murmures_allow','moderations','murmures_insert_v2']);
+  assert.deepEqual(calls.at(-1).body,{p_body:'Un souffle.',p_tone:null});
   calls=[];resultFlag=true;
   const blocked=await invoke('POST','/api/murmures',{text:'Un message.'});
-  assert.equal(blocked.statusCode,422);assert.ok(!calls.some(c=>c.endpoint==='murmures_insert'));resultFlag=false;
+  assert.equal(blocked.statusCode,422);assert.ok(!calls.some(c=>c.endpoint==='murmures_insert_v2'));resultFlag=false;
 });
 test('pas de publication si le service de modération ou le contact ne sont pas configurés',async()=>{
   calls=[];delete process.env.OPENAI_API_KEY;
@@ -50,4 +51,17 @@ test('limitation du trafic et signalement',async()=>{
 test('blocage d’origine étrangère et curseur invalide',async()=>{
   assert.equal((await invoke('POST','/api/murmures',{text:'Pensée.'},{origin:'https://other.invalid'})).statusCode,403);
   assert.equal((await invoke('GET','/api/murmures?cursor=invalid')).statusCode,400);
+});
+
+test('la météo collective ne renvoie ni textes, ni compte, ni étiquette individuelle',async()=>{
+ calls=[];
+ const res=await invoke('GET','/api/murmures?mode=weather');
+ assert.equal(res.statusCode,200);assert.deepEqual(res.data,{weather:'accalmie'});
+ assert.deepEqual(calls.map(c=>c.endpoint),['murmures_weather']);
+});
+test('une tonalité n’est enregistrée qu’après validation de la modération',async()=>{
+ calls=[];
+ const res=await invoke('POST','/api/murmures',{text:'Je retrouve la paix.'});
+ assert.equal(res.statusCode,201);
+ assert.deepEqual(calls.at(-1).body,{p_body:'Je retrouve la paix.',p_tone:'accalmie'});
 });

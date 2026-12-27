@@ -19,7 +19,8 @@ const server=createServer(async(req,res)=>{
    res.setHeader('content-type','application/json');
    let response={ok:true};
    if(req.method==='GET'){
-      if(url.searchParams.get('mode')==='random')response={murmure:data.find(x=>x.id!==url.searchParams.get('exclude')),now:new Date().toISOString()};
+      if(url.searchParams.get('mode')==='weather')response={weather:'accalmie'};
+      else if(url.searchParams.get('mode')==='random')response={murmure:data.find(x=>x.id!==url.searchParams.get('exclude')),now:new Date().toISOString()};
       else if(url.searchParams.get('mode')==='config')response={contact:'contact@example.com'};
       else {const offset=Number(url.searchParams.get('cursor')||0);response={murmures:data.slice(offset,offset+30),cursor:offset+30<data.length?String(offset+30):null,now:new Date().toISOString()};}
    }
@@ -39,6 +40,8 @@ const server=createServer(async(req,res)=>{
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));desktop.on('pageerror',e=>errors.push(String(e)));
   await page.goto(origin);
   assert.equal(await page.locator('#share').count(),1);
+  await page.getByText('Les mots trouvent un endroit où se poser.').waitFor();
+  assert.equal(await page.locator('#weather').getAttribute('data-weather'),'accalmie');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'/tmp/murmures-home-mobile.png'});
   await desktop.goto(origin);
