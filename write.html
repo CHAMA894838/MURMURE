@@ -1,27 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Écrire un murmure</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="murmures.js"></script>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h2>Écris ton murmure</h2>
-    <textarea id="murmureInput" rows="5" cols="40" placeholder="Laisse ton mot, ton rêve ou ta prière..."></textarea><br/>
-    <button onclick="saveMurmure()">Soumettre</button>
-    <button onclick="location.href='index.html'">Retour</button>
-  </div>
-  <script>
-    function saveMurmure() {
-      const text = document.getElementById('murmureInput').value;
-      if (!text) return alert("Écris quelque chose");
-      const murmures = JSON.parse(localStorage.getItem('murmures') || '[]');
-      murmures.push({ text, date: new Date().toISOString() });
-      localStorage.setItem('murmures', JSON.stringify(murmures));
-      alert("Ton murmure est sauvegardé.");
-      document.getElementById('murmureInput').value = '';
-    }
-  </script>
+    <form id="write-form">
+      <label class="sr-only" for="murmureInput">Ton murmure</label>
+      <textarea id="murmureInput" name="text" rows="5" maxlength="600" required placeholder="Laisse ton mot, ton rêve ou ta prière..." aria-describedby="write-note"></textarea>
+      <p class="subtle" id="write-note">Anonyme et public pendant 3 jours. Sans coordonnées ni noms identifiants.</p>
+      <div class="button-group">
+        <button type="submit" class="button" id="submit">Soumettre</button>
+        <a href="index.html" class="button">Retour</a>
+      </div>
+      <p id="write-status" class="status" role="status"></p>
+    </form>
+    <footer><a class="quiet-link" href="espace.html">Règles et confidentialité</a></footer>
+  </main>
 </body>
 </html>
