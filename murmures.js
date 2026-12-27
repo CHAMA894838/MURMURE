@@ -44,7 +44,7 @@ function card(item) {
   const article=document.createElement('article');
   article.className='murmur';article.dataset.expires=item.expiresAt;article.dataset.id=item.id;
   const line=document.createElement('p');line.className='murmure-text';
-  const icon=document.createElement('img');icon.src='murmure-icon.jpg';icon.alt='';icon.className='murmure-icon';icon.width=28;icon.height=28;
+  const icon=document.createElement('span');icon.className='murmure-icon';icon.setAttribute('aria-hidden','true');
   const message=document.createElement('span');message.className='message';
   // Ne jamais injecter les textes anonymes comme HTML.
   message.textContent=item.text;line.append(icon,message);

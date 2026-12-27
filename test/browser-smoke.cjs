@@ -41,6 +41,11 @@ const server=createServer(async(req,res)=>{
   assert.equal(await page.locator('#share').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'/tmp/murmures-home-mobile.png'});
+  await desktop.goto(origin);
+  const buttons=await desktop.locator('.home-actions .button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,x:r.x,y:r.y};}));
+  assert.ok(buttons.every(b=>Math.abs(b.width-buttons[0].width)<1&&Math.abs(b.y-buttons[0].y)<1));
+  assert.ok(Math.abs((buttons[0].x+buttons[2].x+buttons[2].width)/2-720)<1);
+  await desktop.screenshot({path:'/tmp/murmures-home-desktop.png'});
   await page.getByText('Écrire un murmure').click();
   await page.locator('textarea').fill('Ce mot est écrit depuis un autre navigateur.');
   await page.getByRole('button',{name:'Soumettre'}).click();
@@ -52,7 +57,8 @@ const server=createServer(async(req,res)=>{
   await desktop.getByText('Murmure 34 : un moment de calme.').waitFor();
   assert.equal(await desktop.locator('.murmur').count(),36);
   assert.equal(await desktop.locator('.murmur img[src="x"]').count(),0);
-  assert.ok(await desktop.locator('.murmure-icon').first().evaluate(img=>img.complete&&img.naturalWidth>0));
+  assert.ok(await desktop.locator('.murmure-icon').first().evaluate(icon=>icon.tagName==='SPAN'&&icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon,'::before').borderTopStyle==='solid'));
+  assert.equal(await desktop.locator('.murmure .murmure-icon img').count(),0);
   await desktop.screenshot({path:'/tmp/murmures-wall-desktop.png'});
   await page.goto(origin+'/mur.html');
   await page.locator('.murmur').first().waitFor();

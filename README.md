@@ -9,7 +9,7 @@ Murmures propose un espace sans compte, sans profil, sans likes ni compteur : é
 - Site statique HTML/CSS/JavaScript : Vercel ; API Node côté serveur.
 - Base commune Supabase : liste paginée de 30, lecture aléatoire, écriture depuis tout appareil.
 - Visibilité pendant 72 h ; filtrage à la lecture et purge SQL automatique toutes les minutes.
-- Pictogramme d'origine, rendu en bulles très légèrement animées et lisibles, prise en compte du mouvement réduit.
+- Pictogramme de souffle minimaliste, rendu en bulles très légèrement animées et lisibles, prise en compte du mouvement réduit.
 - Partage natif du navigateur, copie du lien en repli.
 - Filtrage serveur des insultes explicites, liens, coordonnées et politique manifeste ; modération automatisée OpenAI obligatoire avant insertion ; signalement anonyme et masquage après trois signalements distincts. Limites : faux positifs, faux négatifs, recherche de contournements et campagnes coordonnées restent possibles. Assurer une surveillance humaine.
 - Accès à la DB par le serveur uniquement, RLS sans politiques publiques, requêtes paramétrées, textes rendus via textContent, limitation des dépôts, empreinte HMAC d'IP (donnée pseudonymisée, pas anonymisée), en-têtes de sécurité.

@@ -13,11 +13,12 @@ body {
   justify-content: center;
   line-height: 1.5;
 }
-.container { text-align: center; padding: 20px 0; width: min(100%, 760px); }
+.container { text-align: center; padding: 20px 0; width: min(100%, 760px); margin-inline: auto; }
 h1 { font-size: clamp(2.2rem, 8vw, 2.8rem); margin: 0 0 .2em; color: #222; }
 h2 { line-height: 1.25; margin: 0 0 1.2em; }
 .subtitle { font-size: 1.1em; color: #555; margin: 0 0 2em; }
 .button-group { display: flex; flex-direction: row; gap: 10px; justify-content: center; align-items: stretch; flex-wrap: wrap; margin: 0 0 24px; }
+.home-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; margin-inline: auto; }
 .button {
   display: inline-flex; align-items: center; justify-content: center;
   background-color: #222; color: white; padding: 10px 18px; min-height: 44px;
@@ -49,7 +50,11 @@ textarea {
 .murmur:nth-child(3n+2) { animation-delay: -2s; }
 .murmur:nth-child(3n) { animation-delay: -4s; }
 .murmure-text { display: flex; align-items: flex-start; gap: 10px; margin: 0; }
-.murmure-icon { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; mix-blend-mode: multiply; opacity: .85; }
+/* Deux traits courbes : un souffle, sans image ni fond coloré. */
+.murmure-icon { position: relative; display: block; width: 24px; height: 24px; flex: 0 0 24px; color: #817569; }
+.murmure-icon::before, .murmure-icon::after { content: ""; position: absolute; height: 8px; border-top: 1.5px solid currentColor; border-radius: 50%; transform: rotate(-9deg); }
+.murmure-icon::before { top: 7px; left: 1px; width: 20px; }
+.murmure-icon::after { top: 13px; left: 5px; width: 15px; }
 .message { flex: 1; min-width: 0; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .report { display: block; margin: 4px 0 0 auto; padding: 10px 2px; min-height: 36px; border: 0; background: transparent; color: #6a6158; font: .78rem Georgia,serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .report:hover { color: #222; }
@@ -64,4 +69,5 @@ footer { margin-top: 28px; }
 [hidden] { display: none!important; }
 @keyframes breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media(prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none!important; transition: none!important; } }
+@media(max-width: 640px) { .home-actions { grid-template-columns: minmax(0, 1fr); max-width: 320px; } }
 @media(max-width: 480px) { body { padding: 18px; } .button-group { gap: 9px; } .mur { grid-template-columns: 1fr; } }
