@@ -22,7 +22,7 @@ if(share) share.addEventListener('click',async()=>{
   url.pathname=url.pathname.replace(/index\.html$/,''); url.search='';url.hash='';
   const status=$('share-status');
   try {
-    if(navigator.share){await navigator.share({title:'MURMURES',text:'Quelques mots, en silence.',url:url.href});return;}
+    if(navigator.share){await navigator.share({title:'MURMURES',text:'Je te laisse cet espace. 🤍',url:url.href});return;}
     await navigator.clipboard.writeText(url.href);
     status.textContent='Lien copié !';
   }catch(e){

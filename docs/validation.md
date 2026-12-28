@@ -68,3 +68,12 @@ Le site original enregistrait les murmures dans localStorage : les anciens texte
 - [x] Les anciens textes contenant ces éléments sont masqués dans les réponses mur et lecture aléatoire de la nouvelle API ; aucune suppression ni modification des données stockées. Une page d’anciens textes masqués conserve son curseur. Les anciens textes déjà comptés dans la météo SQL peuvent encore y contribuer jusqu'à leur expiration sous 72 h. Les versions antérieures protégées n'ont pas reçu cette règle.
 - [x] 34 tests automatisés réussis, notamment noms des 250 pays/territoires dans les trois langues, tous les drapeaux associés, drapeaux symboliques, pensées ordinaires, refus serveur sans appel externe et masquage d'anciens messages.
 - [ ] Tester sur la nouvelle V2 un nom de pays, un drapeau puis une pensée neutre. Revoir avant mise en production les messages de test restants si nécessaire.
+
+## Identité de partage approuvée — favicon et WhatsApp uniquement
+
+- [x] Favicon `m.` : typographie serif, fond ivoire, PNG 64 × 64, vérifié visuellement à 16 px. Le nom de fichier change pour éviter l'ancien cache.
+- [x] Carte sociale : `m.` / « Un mot, puis le silence. » / MURMURES ; dégradé figé à partir du champ fractal 888 et de la palette neutre, JPEG 1200 × 630 (environ 31 ko). Nouveau nom d'image, métadonnées OG/Twitter cohérentes. Aucun texte d'utilisateur.
+- [x] Bouton de partage existant : invitation native « Je te laisse cet espace. 🤍 », copie simple du lien en repli. Pas de SDK ni compte WhatsApp, pas de nouveau bouton ou modification de la navigation.
+- [x] 36 tests automatisés réussis, dont dimensions, poids, favicon sur toutes les pages et métadonnées de partage.
+- [ ] Vérifier le favicon sur Safari et l’aperçu WhatsApp réel après publication publique ; le cache WhatsApp et la protection Vercel Preview empêchent de garantir cet aperçu actuellement.
+- [ ] Logo définitif NON validé : garder le titre MURMURES actuel sans changement.
