@@ -15,7 +15,7 @@ test('les insultes, la politique manifeste et les coordonnées sont refusées',(
   assert.equal(validateMurmure('Tu es un connard.').code,'respect');
   assert.equal(validateMurmure('Tu es un c\u200bonnard.').code,'respect');
   assert.equal(validateMurmure('Votez pour ce parti politique.').code,'politics');
-  for(const text of ['contact@example.com','https://example.com','06 12 34 56 78','@profil_public']) assert.equal(validateMurmure(text).code,'private_info');
+  for(const text of ['contact@example.com','https://example.com','06 12 34 56 78','@profil_public','Ajoute-moi sur Snap','Mon insta est ici']) assert.equal(validateMurmure(text).code,'private_info');
 });
 test('la modération distante est fail closed',async()=>{
   await assert.rejects(checkModeration('texte',{key:''}));
@@ -33,4 +33,11 @@ test('curseur stable et validation de la demande',()=>{
   assert.equal(sameOrigin({headers:{origin:'https://murmures.test',host:'murmures.test'}}),true);
   process.env.MURMURES_RATE_SECRET='s'.repeat(32);
   assert.match(visitorKey({headers:{},socket:{remoteAddress:'127.0.0.1'}}),/^[a-f0-9]{64}$/);
+});
+
+test('protection renforcée des lecteurs adolescents',async()=>{
+  for(const category of ['sexual','sexual/minors','violence/graphic','harassment/threatening','hate/threatening']){
+    const result=await checkModeration('texte',{key:'test',fetcher:async()=>({ok:true,json:async()=>({results:[{flagged:false,categories:{[category]:true}}]})})});
+    assert.deepEqual(result,{ok:false,code:'respect'});
+  }
 });

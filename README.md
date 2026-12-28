@@ -56,3 +56,28 @@ Consulter les messages signalés dans Supabase Table Editor (tables `murmures_re
 - Vercel Functions : https://vercel.com/docs/functions
 - Vercel variables : https://vercel.com/docs/environment-variables
 - Modération OpenAI : https://developers.openai.com/api/docs/guides/moderation
+
+## V2 — finalisation de la prévisualisation (28 décembre 2026)
+
+- Toutes les pages reçoivent la même météo intérieure collective. Dégradé doux et texture de nuages fractale calculée une seule fois (Canvas 192 × 120, quatre octaves), puis déplacement CSS lent ; aucun script de rendu par image, aucune bibliothèque graphique ou image téléchargée pour le ciel. Les bulles se déplacent de 10 px. Les mouvements peuvent être suspendus et respectent le réglage de réduction des animations de l'appareil.
+- Alignement des trois actions sur ordinateur, disposition verticale sur petit écran, marges et boutons cohérents. Aperçu de partage au format 1200 × 630, léger, sans message d'utilisateur. Métadonnées de partage et indexation de l'accueil et de la page d'information uniquement (noindex sur les textes et l'API).
+- Migration additive 004 : interrupteur privé et file de signalements privée, testés sur la base de prévisualisation. Aucun compte d'administration public ; la propriétaire administre via son compte Supabase existant. Aucun nouveau projet, abonnement ou secret pour tester.
+- En production uniquement, le dépôt reste verrouillé tant que `MURMURES_LAUNCH_APPROVED=true` n'a pas été ajouté après validation. Utiliser une adresse de contact dédiée, non personnelle. Les lectures ne nécessitent pas cette variable.
+- Public souhaité : adolescents et adultes à terme. Pour l'instant, tests privés avec des adultes ; ne pas ouvrir aux mineurs avant évaluation du dispositif de protection et validation juridique. La modération automatique n'est pas une garantie de sécurité. Ne pas demander l'âge précis, le nom, l'école ou les coordonnées dans un murmure. Pas de diagnostic ou mesure émotionnelle individuelle.
+
+### Gérer les signalements et suspendre les dépôts
+
+Dans Supabase → Table Editor, ouvrir `murmures_moderation_queue` (vue privée). Elle indique le texte, son identifiant, l'expiration, le nombre de signalements et son état masqué. Pour masquer un texte, ouvrir `murmures`, retrouver l'identifiant et régler `hidden=true`. Le masquage est immédiat côté API ; un visiteur ayant déjà chargé la page pourra encore voir une copie jusqu'au rafraîchissement ou à l'expiration. Après revue, supprimer si nécessaire ou remettre `hidden=false` si la publication respecte les règles. Les signalements ne sont pas un verdict automatique.
+
+Urgence : ouvrir `murmures_settings`, changer `accepting` de `true` à `false`. Les nouveaux dépôts sont bloqués par la fonction serveur et le trigger de base, y compris via une ancienne API. La lecture et les signalements restent possibles. Pour reprendre après résolution, remettre `true`. Il ne s'agit pas d'un arrêt de toute consultation.
+
+### Avant l'ouverture
+
+Voir [la checklist](docs/validation.md). Garder le déploiement Preview protégé tant que les tests restent en cours. Les variables déjà configurées sur la branche V2 sont réutilisées. Les variables de production devront être configurées uniquement au moment de la publication, avec une adresse de contact approuvée. Le lien canonique de partage est celui de la production ; l'aperçu WhatsApp réel sera contrôlé après mise en ligne.
+
+La politique de protection des données et la surveillance humaine sont à finaliser avant la diffusion. Définir la base juridique, les traitements éventuels de données sensibles, la durée de conservation chez les prestataires et les modalités d'exercice des droits, et les mesures de protection des mineurs :
+- https://www.cnil.fr/fr/les-bases-legales/consentement
+- https://www.cnil.fr/fr/recommandation-1-encadrer-la-capacite-dagir-des-mineurs-en-ligne
+- https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance
+
+Surveiller les quotas et la facturation sur Vercel (Usage), Supabase (Usage/Billing), et OpenAI (Usage et Limits du projet). Le forfait gratuit n'est ni illimité ni une garantie de coût futur ; ne pas passer à un forfait supérieur sans choix explicite de la propriétaire. Les budgets OpenAI peuvent être des seuils d'alerte, pas des plafonds bloquants ; en cas d'abus suspendre les dépôts. Vérifier les conditions du forfait Vercel Hobby avant toute utilisation commerciale.

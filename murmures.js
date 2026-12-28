@@ -1,3 +1,5 @@
+import {installSky} from './sky.js';
+installSky();
 const $ = id => document.getElementById(id);
 let clockOffset=0;
 function updateClock(now){ if(now) clockOffset=Date.parse(now)-Date.now(); }
@@ -30,15 +32,25 @@ if(share) share.addEventListener('click',async()=>{
   }
 });
 const form=$('write-form');
+let accepting=true;
+if(form) request('?mode=config').then(result=>{
+  if(result.accepting===false){
+    accepting=false;
+    $('submit').disabled=true;
+    $('write-status').textContent='Les dépôts sont en pause. Tu peux toujours lire les murmures.';
+  }
+}).catch(()=>{});
+
 if(form) form.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!accepting)return;
   const field=$('murmureInput'),button=$('submit'),status=$('write-status');
   button.disabled=true; status.textContent='Un instant…';
   try {
     await request('',{text:field.value});
     field.value='';status.textContent='Ton murmure a trouvé sa place, pour trois jours.';
   }catch(error){status.textContent=error.message;}
-  finally{button.disabled=false;}
+  finally{button.disabled=!accepting;}
 });
 function card(item) {
   const article=document.createElement('article');
@@ -129,10 +141,12 @@ async function loadWeather(){
   try {
     const result=await request('?mode=weather');
     const state=Object.hasOwn(weatherDescriptions,result.weather)?result.weather:'attente';
+    document.body.dataset.weather=state;
+    if(!weather)return;
     weather.dataset.weather=state;
     $('weather-name').textContent=weatherDescriptions[state][0];
     $('weather-phrase').textContent=weatherDescriptions[state][1];
     weather.hidden=false;
-  }catch{weather.hidden=true;}
+  }catch{if(weather)weather.hidden=true;}
 }
-if(weather)loadWeather();
+loadWeather();

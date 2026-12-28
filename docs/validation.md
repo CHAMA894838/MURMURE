@@ -38,3 +38,17 @@ Le site original enregistrait les murmures dans localStorage : les anciens texte
 - Fonctions réservées au serveur : accès anon/authenticated refusé.
 - Tester en Preview : météo initiale En suspension, phrase et halo lisibles sur mobile, réduction des animations, aucun changement de teinte par message individuel. Après au moins cinq nouveaux textes distincts classifiables, observer l’état collectif. Ne pas publier des messages de test sur la production.
 - Les variables secrètes doivent être autorisées sur la nouvelle branche Preview avant déploiement. Aucun nouveau secret requis.
+
+## V2 — dernières vérifications du 28 décembre 2026
+
+- [x] Migration 004 appliquée ; tests transactionnels réels : pause, refus des insertions V1 et V2, maintien de la lecture, reprise des dépôts, file de revue, signalement et masquage à trois signalements distincts. Transaction annulée sans conserver de texte de test.
+- [x] Droits : anon ne peut accéder ni à la vue privée ni à l'interrupteur ; authenticated ne peut accéder aux paramètres ; Supabase Issues : aucun avertissement/critique (sécurité, performances, santé).
+- [x] 22 tests automatisés réussis (services simulés). Panne de modération, pause, signalement d'un texte absent, protection renforcée et verrou de production.
+- [x] Ciel : Canvas 192 × 120, générateur fractal d'environ 1,2 ko compressé gzip, pas de boucle de rendu JS. Aperçu de partage 1200 × 630 inférieur à 25 ko. Aucun chargement de ce visuel sur les pages du site.
+- [ ] Rendu réel à contrôler en Preview sur Safari mobile et ordinateur, y compris les quatre largeurs et le réglage mouvement réduit. Le test Playwright a été préparé, mais Chromium est absent dans l'environnement de travail. Aucun score Lighthouse n'est revendiqué.
+- [ ] Contrôle des couleurs et du mouvement avec la propriétaire ; essai des différents états météo lorsqu'un nombre suffisant de messages distincts est présent.
+- [ ] Vérifier publication, lecture depuis deux appareils, partage/copie, expiration, report d'un message depuis le Preview, maintien du texte si erreur. Ne pas tester sur le site public.
+- [ ] Adresse de contact dédiée (à créer après tests), mentions légales et politique définitive, opérateur et prestataires, protection des données sensibles, conditions d'âge, dispositif de signalement et retrait rapide. La version d'essai ne doit pas être ouverte aux adolescents : évaluer d'abord âge minimum, moyens de protection adaptés et exigences OpenAI relatives aux mineurs. Consulter le conseil juridique approprié.
+- [ ] Organiser une revue humaine régulière et un circuit de retrait urgent. Éviter les collectes nouvelles non nécessaires. Mettre à jour la politique si les modalités changent.
+- [ ] Vérifier quotas, alertes et conditions d'utilisation : Vercel Hobby, Supabase et OpenAI. Aucun changement de plan accordé pour l'instant.
+- [ ] Après accord de lancement : créer/configurer les variables de production, dont l'adresse dédiée et `MURMURES_LAUNCH_APPROVED=true` ; fusionner la PR V2 puis V1 vers main (ou intégrer l'ensemble de la branche finale dans main) ; vérifier le déploiement public et l'aperçu de partage. Ne jamais republier de clés.

@@ -1,4 +1,4 @@
-import {rpc, isConfigured} from '../lib/db.js';
+import {rpc, isConfigured, productionApproved} from '../lib/db.js';
 import {reply, jsonBody, sameOrigin, visitorKey, isUUID, cursorFor, parseCursor} from '../lib/http.js';
 import {validateMurmure, checkModeration} from '../lib/moderation.js';
 import {classifyTone, publicWeather} from '../lib/weather.js';
@@ -19,8 +19,9 @@ export default async function handler(req,res) {
     if(req.method==='GET'){
       const mode=query.get('mode');
       if(mode==='config'){
-        const contact=process.env.MURMURES_CONTACT_EMAIL || '';
-        return reply(res,200,{accepting:isConfigured(),contact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)?contact:null});
+        const contact=productionApproved() ? (process.env.MURMURES_CONTACT_EMAIL || '') : '';
+        const accepting=isConfigured() && (await rpc('murmures_accepting').catch(()=>false))===true;
+        return reply(res,200,{accepting,contact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)?contact:null});
       }
       if(mode==='weather'){
         return reply(res,200,{weather:publicWeather(await rpc('murmures_weather'))});
@@ -46,12 +47,13 @@ export default async function handler(req,res) {
       if(!isUUID(body.id)) return reply(res,400,{error:'Murmure inconnu.'});
       const hash=visitorKey(req);
       if(!await rpc('murmures_allow',{p_hash:hash,p_action:'report'})) return reply(res,429,{error:'Merci de patienter avant un nouveau signalement.'});
-      await rpc('murmures_report',{p_id:body.id,p_hash:hash});
+      if(!await rpc('murmures_report',{p_id:body.id,p_hash:hash})) return reply(res,404,{error:'Ce murmure n’est plus disponible.'});
       return reply(res,200,{ok:true});
     }
     if(!isConfigured()) return reply(res,503,{error:'Les dépôts sont momentanément indisponibles. Tes mots restent ici, sans être envoyés.'});
     const local=validateMurmure(body.text);
     if(!local.ok) return reply(res,422,{error:messages[local.code]});
+    if(!await rpc('murmures_accepting')) return reply(res,503,{error:'Les dépôts sont en pause. Tu peux toujours lire les murmures.'});
     const hash=visitorKey(req);
     if(!await rpc('murmures_allow',{p_hash:hash,p_action:'write'})) return reply(res,429,{error:'Laisse un peu de temps entre tes murmures.'});
     const moderation=await checkModeration(local.text);
