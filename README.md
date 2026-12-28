@@ -82,3 +82,9 @@ La politique de protection des données et la surveillance humaine sont à final
 - https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance
 
 Surveiller les quotas et la facturation sur Vercel (Usage), Supabase (Usage/Billing), et OpenAI (Usage et Limits du projet). Le forfait gratuit n'est ni illimité ni une garantie de coût futur ; ne pas passer à un forfait supérieur sans choix explicite de la propriétaire. Les budgets OpenAI peuvent être des seuils d'alerte, pas des plafonds bloquants ; en cas d'abus suspendre les dépôts. Vérifier les conditions du forfait Vercel Hobby avant toute utilisation commerciale.
+
+### Finitions de lancement
+
+Le favicon provisoire reprend le souffle de la carte sociale sur toutes les pages. Le logo définitif n'est pas encore validé. Le bouton de partage existant ouvre les destinations natives disponibles, notamment WhatsApp si l'appareil le propose, avec copie du lien en repli. La carte sociale est configurée pour le domaine de production ; aucun texte public n'entre dans ce visuel. Le test de récupération de la carte par WhatsApp devra être effectué une fois le domaine public prêt.
+
+Les règles locales de politique et de contact ont été élargies sans ajouter de service, d'appel IA ou de collecte de données. Leur couverture reste limitée ; ne pas promettre un filtrage politique intégral. Les contenus nuisibles restent traités par la modération OpenAI, les signalements et la revue humaine. Voir `docs/validation.md` pour les essais avant lancement.

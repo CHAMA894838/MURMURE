@@ -101,3 +101,12 @@ test('production : publication et adresse privée bloquées sans autorisation ex
   if(approval===undefined)delete process.env.MURMURES_LAUNCH_APPROVED;else process.env.MURMURES_LAUNCH_APPROVED=approval;
  }
 });
+
+test('filtre politique serveur : aucune transmission ou insertion des contenus interdits',async()=>{
+ for(const body of ['Votez pour ce parti politique','V0tez pour ce candidat','Election campaign']){
+  calls=[];
+  const res=await invoke('POST','/api/murmures',{text:body});
+  assert.equal(res.statusCode,422);
+  assert.equal(calls.length,0);
+ }
+});
