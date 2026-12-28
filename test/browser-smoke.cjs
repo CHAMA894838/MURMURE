@@ -47,7 +47,10 @@ const server=createServer(async(req,res)=>{
   await desktop.goto(origin);
   await desktop.waitForFunction(()=>document.body.dataset.weather==='accalmie');
   assert.equal(await desktop.locator('.sky-clouds').count(),1);
-  assert.equal(await desktop.locator('.sky-clouds').getAttribute('width'),'192');
+  assert.equal(await desktop.locator('.sky-clouds canvas').count(),2);
+  assert.equal(await desktop.locator('.cloud-layer.visible').getAttribute('width'),'192');
+  assert.equal(await desktop.locator('.weather-orb').count(),0);
+  assert.equal(await desktop.locator('.sky-clouds').evaluate(el=>getComputedStyle(el).animationDuration),'18s');
   await desktop.locator('#motion-toggle').click();
   assert.equal(await desktop.locator('body').getAttribute('data-motion'),'paused');
   assert.equal(await desktop.locator('.sky').evaluate(el=>getComputedStyle(el,'::before').animationPlayState),'paused');
@@ -75,7 +78,9 @@ const server=createServer(async(req,res)=>{
       background:getComputedStyle(document.body).backgroundColor,bubble:getComputedStyle(document.querySelector('.murmur')).backgroundColor};
   });
   assert.match(wallSky.gradient,/radial-gradient/);
-  assert.match(wallSky.gradient,/rgb\(242, 213, 203\)/); // Accalmie : rose poudré.
+  assert.equal(await desktop.locator('body').evaluate(el=>getComputedStyle(el).getPropertyValue('--sky-a-source').trim()),'#f2d5cb'); // Accalmie : rose poudré.
+  assert.equal(await desktop.locator('#weather').count(),1);
+  assert.equal(await desktop.locator('.weather-orb').count(),0);
   assert.ok(Number(wallSky.mainLayer)>Number(wallSky.layer));
   assert.equal(wallSky.skyOpacity,'1');
   assert.equal(wallSky.background,'rgb(255, 255, 255)');

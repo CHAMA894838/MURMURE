@@ -1,5 +1,5 @@
-import {installSky} from './sky.js?v=2.1.1';
-installSky();
+import {installSky} from './sky.js?v=2.1.3';
+const recolorSky=installSky();
 const $ = id => document.getElementById(id);
 let clockOffset=0;
 function updateClock(now){ if(now) clockOffset=Date.parse(now)-Date.now(); }
@@ -130,7 +130,7 @@ const weather=$('weather');
 // Un ciel d'attente explicite et visible dès l'ouverture, puis la météo réelle.
 document.body.dataset.weather='attente';
 const weatherDescriptions=Object.freeze({
-  attente:['En suspension','Le ciel des murmures se dessine.'],
+  attente:['En suspension','Le ciel prend couleur au fil des murmures.'],
   eclaircie:['Éclaircie','Un peu de lumière traverse les mots.'],
   brume:['Brume','Tout n’a pas besoin d’être clair aujourd’hui.'],
   pluie:['Pluie','Même la pluie a le droit de tomber.'],
@@ -138,16 +138,32 @@ const weatherDescriptions=Object.freeze({
   accalmie:['Accalmie','Les mots trouvent un endroit où se poser.'],
   changeant:['Ciel changeant','Plusieurs saisons se rencontrent en silence.']
 });
-async function loadWeather(){
+// Une lecture de l'état collectif au chargement, puis toutes les deux minutes
+// sur l'accueil et le mur visibles. Aucun appel de modération ni d'IA ajouté.
+const weatherInterval=120000;
+let lastWeatherCheck=0,weatherBusy=false;
+async function loadWeather(force=false){
+  if(weatherBusy||(!force&&Date.now()-lastWeatherCheck<weatherInterval))return;
+  weatherBusy=true;
+  lastWeatherCheck=Date.now();
   try {
     const result=await request('?mode=weather');
     const state=Object.hasOwn(weatherDescriptions,result.weather)?result.weather:'attente';
-    document.body.dataset.weather=state;
-    if(!weather)return;
-    weather.dataset.weather=state;
-    $('weather-name').textContent=weatherDescriptions[state][0];
-    $('weather-phrase').textContent=weatherDescriptions[state][1];
-    weather.hidden=false;
-  }catch{if(weather)weather.hidden=true;}
+    if(document.body.dataset.weather!==state){
+      document.body.dataset.weather=state;
+      recolorSky();
+    }
+    if(weather){
+      weather.dataset.weather=state;
+      const [name,phrase]=weatherDescriptions[state];
+      if($('weather-name').textContent!==name)$('weather-name').textContent=name;
+      if($('weather-phrase').textContent!==phrase)$('weather-phrase').textContent=phrase;
+    }
+  }catch{/* En cas de panne, conserver le dernier ciel connu ou le ciel neutre. */}
+  finally{weatherBusy=false;}
 }
-loadWeather();
+loadWeather(true);
+if(weather){
+  setInterval(()=>{if(!document.hidden)loadWeather();},weatherInterval);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWeather();});
+}

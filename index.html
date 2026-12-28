@@ -17,8 +17,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>MURMURES</title>
   <link rel="icon" href="murmure-icon.jpg">
-  <link rel="stylesheet" href="style.css?v=2.1.2">
-  <script type="module" src="murmures.js?v=2.1.2"></script>
+  <link rel="stylesheet" href="style.css?v=2.1.3">
+  <script type="module" src="murmures.js?v=2.1.3"></script>
 </head>
 <body>
   <div class="sky" aria-hidden="true"></div>
@@ -34,12 +34,8 @@
       <button id="share" type="button" class="button small">Partager MURMURES ❤️</button>
       <p class="status" id="share-status" role="status"></p>
     </div>
-    <section class="weather" id="weather" data-weather="attente" aria-label="Météo intérieure collective" hidden>
-      <span class="weather-orb" aria-hidden="true"></span>
-      <div class="weather-copy" role="status" aria-live="polite">
-        <p class="weather-label">Météo intérieure · <span id="weather-name">En suspension</span></p>
-        <p class="weather-phrase" id="weather-phrase">Le ciel des murmures se dessine.</p>
-      </div>
+    <section class="weather" id="weather" data-weather="attente" aria-label="Météo intérieure collective">
+      <p class="weather-line" role="status"><span class="weather-label">Météo intérieure<span class="sr-only"> · <span id="weather-name">En suspension</span></span></span> — <span class="weather-phrase" id="weather-phrase">Le ciel prend couleur au fil des murmures.</span></p>
     </section>
     <footer><a class="quiet-link" href="espace.html">À propos de cet espace</a></footer>
   </main>
