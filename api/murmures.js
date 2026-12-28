@@ -1,6 +1,7 @@
 import {rpc, isConfigured, productionApproved} from '../lib/db.js';
 import {reply, jsonBody, sameOrigin, visitorKey, isUUID, cursorFor, parseCursor} from '../lib/http.js';
 import {validateMurmure, checkModeration} from '../lib/moderation.js';
+import {containsGeography} from '../lib/geography.js';
 import {classifyTone, publicWeather} from '../lib/weather.js';
 
 const pageSize=30;
@@ -9,6 +10,7 @@ const messages = {
   empty:'Écris quelques mots avant de les déposer.',
   too_long:'600 caractères maximum, pour laisser de la place au silence.',
   private_info:'Retire les liens, coordonnées et informations permettant de te contacter.',
+  geography:'Les drapeaux et les noms de pays ne sont pas autorisés ici. Reformule ton murmure sans les mentionner.',
   politics:'Ce mur est un espace sans débat politique. Tu peux déposer une pensée personnelle.',
   respect:'Ce murmure ne peut pas être publié tel quel. Reformule-le sans insultes ni contenu dangereux.',
   support:'Ce murmure ne peut pas être rendu public. Si tu es en danger, contacte les secours ou une personne de confiance. Tu mérites du soutien.'
@@ -30,12 +32,21 @@ export default async function handler(req,res) {
         const exclude=query.get('exclude');
         if(exclude && !isUUID(exclude)) return reply(res,400,{error:'Demande invalide.'});
         const rows=await rpc('murmures_random',{p_exclude:exclude || null});
-        return reply(res,200,{murmure:rows[0]?visible(rows[0]):null,now:new Date().toISOString()});
+        let row=rows[0];
+        if(row && containsGeography(row.body)){
+          // Anciennes publications : masquer celles qui ne respectent plus la règle.
+          // Un chargement de secours préserve la lecture lorsqu'un ancien texte est tiré.
+          const candidates=(await rpc('murmures_page',{p_before:null,p_before_id:null,p_limit:101})).filter(item=>!containsGeography(item.body));
+          const alternatives=candidates.filter(item=>item.id!==exclude);
+          const eligible=alternatives.length?alternatives:candidates;
+          row=eligible[Math.floor(Math.random()*eligible.length)];
+        }
+        return reply(res,200,{murmure:row?visible(row):null,now:new Date().toISOString()});
       }
       const [before,id]=parseCursor(query.get('cursor'));
       const rows=await rpc('murmures_page',{p_before:before,p_before_id:id,p_limit:pageSize+1});
       const selected=rows.slice(0,pageSize);
-      return reply(res,200,{murmures:selected.map(visible),cursor:rows.length>pageSize?cursorFor(selected.at(-1)):null,now:new Date().toISOString()});
+      return reply(res,200,{murmures:selected.filter(row=>!containsGeography(row.body)).map(visible),cursor:rows.length>pageSize?cursorFor(selected.at(-1)):null,now:new Date().toISOString()});
     }
     if(req.method!=='POST'){
       res.setHeader('Allow','GET, POST');

@@ -110,3 +110,30 @@ test('filtre politique serveur : aucune transmission ou insertion des contenus i
   assert.equal(calls.length,0);
  }
 });
+
+test('les pays et les drapeaux sont bloqués sur le serveur avant tout appel distant',async()=>{
+  for(const text of ['Je rêve de la France.','🇲🇦','Un mot 🏳️‍🌈','United Kingdom','فلسطين']){
+    calls=[];
+    const res=await invoke('POST','/api/murmures',{text});
+    assert.equal(res.statusCode,422);
+    assert.match(res.data.error,/drapeaux/);
+    assert.deepEqual(calls,[]);
+  }
+});
+test('une ancienne publication contenant un pays ne sort plus sur le mur ou en lecture aléatoire',async()=>{
+  const original=globalThis.fetch;
+  const prior={id:exampleId,body:'Une pensée en France',created_at:'2026-12-26T12:00:00Z',expires_at:'2026-12-29T12:00:00Z'};
+  const clean={...prior,id:'438ceb93-3320-4c0a-b852-af91e87cacbe',body:'Une pensée en paix'};
+  globalThis.fetch=async (url,options)=>{
+    const endpoint=String(url).split('/').at(-1);
+    if(endpoint==='murmures_page')return {ok:true,json:async()=>[prior,clean]};
+    if(endpoint==='murmures_random')return {ok:true,json:async()=>[prior]};
+    return original(url,options);
+  };
+  try{
+    const wall=await invoke('GET','/api/murmures');
+    assert.deepEqual(wall.data.murmures.map(m=>m.text),[clean.body]);
+    const random=await invoke('GET','/api/murmures?mode=random');
+    assert.equal(random.data.murmure.text,clean.body);
+  }finally{globalThis.fetch=original;}
+});
