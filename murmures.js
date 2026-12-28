@@ -1,4 +1,4 @@
-import {installSky} from './sky.js';
+import {installSky} from './sky.js?v=2.1.1';
 installSky();
 const $ = id => document.getElementById(id);
 let clockOffset=0;
@@ -128,6 +128,8 @@ if(wall||reader){
 
 // Les mots restent prioritaires. Si la météo est indisponible, aucune erreur ne gêne la navigation.
 const weather=$('weather');
+// Un ciel d'attente explicite et visible dès l'ouverture, puis la météo réelle.
+document.body.dataset.weather='attente';
 const weatherDescriptions=Object.freeze({
   attente:['En suspension','Le ciel des murmures se dessine.'],
   eclaircie:['Éclaircie','Un peu de lumière traverse les mots.'],

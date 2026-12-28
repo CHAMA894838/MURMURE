@@ -18,7 +18,7 @@ function fractal(x,y){
   return value;
 }
 export function installSky(){
-  const sky=document.createElement('div');
+  const sky=document.querySelector('.sky') || document.createElement('div');
   sky.className='sky';sky.setAttribute('aria-hidden','true');
   const clouds=document.createElement('canvas');
   clouds.className='sky-clouds';clouds.width=WIDTH;clouds.height=HEIGHT;
@@ -35,7 +35,7 @@ export function installSky(){
       ctx.putImageData(pixels,0,0);sky.append(clouds);
     }
   }catch{/* Le gradient CSS suffit si Canvas n'est pas disponible. */}
-  document.body.prepend(sky);
+  if(!sky.isConnected)document.body.prepend(sky);
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
   const toggle=document.createElement('button');
   toggle.type='button';toggle.className='motion-toggle';toggle.id='motion-toggle';

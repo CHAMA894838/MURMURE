@@ -68,6 +68,18 @@ const server=createServer(async(req,res)=>{
   await desktop.getByText('Ce mot est écrit depuis un autre navigateur.').waitFor();
   await desktop.waitForFunction(()=>document.body.dataset.weather==='accalmie');
   assert.equal(await desktop.locator('body').getAttribute('data-motion'),'paused');
+  const wallSky=await desktop.evaluate(()=>{
+    const sky=document.querySelector('.sky'), main=document.querySelector('main');
+    return {gradient:getComputedStyle(sky,'::before').backgroundImage,layer:getComputedStyle(sky).zIndex,
+      mainLayer:getComputedStyle(main).zIndex,skyOpacity:getComputedStyle(sky).opacity,
+      background:getComputedStyle(document.body).backgroundColor,bubble:getComputedStyle(document.querySelector('.murmur')).backgroundColor};
+  });
+  assert.match(wallSky.gradient,/radial-gradient/);
+  assert.match(wallSky.gradient,/rgb\(242, 213, 203\)/); // Accalmie : rose poudré.
+  assert.ok(Number(wallSky.mainLayer)>Number(wallSky.layer));
+  assert.equal(wallSky.skyOpacity,'1');
+  assert.equal(wallSky.background,'rgb(255, 255, 255)');
+  assert.equal(wallSky.bubble,'rgb(255, 255, 255)');
   assert.equal(await desktop.locator('.murmur').count(),30);
   await desktop.locator('#load-more').click();
   await desktop.getByText('Murmure 34 : un moment de calme.').waitFor();
