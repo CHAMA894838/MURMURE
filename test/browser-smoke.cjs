@@ -85,8 +85,8 @@ const server=createServer(async(req,res)=>{
   await desktop.getByText('Murmure 34 : un moment de calme.').waitFor();
   assert.equal(await desktop.locator('.murmur').count(),36);
   assert.equal(await desktop.locator('.murmur img[src="x"]').count(),0);
-  assert.ok(await desktop.locator('.murmure-icon').first().evaluate(icon=>icon.tagName==='SPAN'&&icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon,'::before').borderTopStyle==='solid'));
-  assert.equal(await desktop.locator('.murmure .murmure-icon img').count(),0);
+  assert.equal(await desktop.locator('.murmur .murmure-icon').count(),0);
+  assert.equal(await desktop.locator('.murmur .murmure-text').first().locator(':scope > *').count(),1);
   await desktop.screenshot({path:'/tmp/murmures-wall-desktop.png'});
   await page.goto(origin+'/mur.html');
   await page.locator('.murmur').first().waitFor();
@@ -100,6 +100,6 @@ const server=createServer(async(req,res)=>{
   await page.locator('#another').click();
   await page.waitForFunction(old=>document.querySelector('.murmur .message')?.textContent!==old,prev);
   assert.equal(errors.length,0);
-  console.log('OK : mobile, navigation, dépôt, partage des données simulé entre deux contextes, pagination, pictogramme, injection HTML, signalement, lecture aléatoire.');
+  console.log('OK : mobile, navigation, dépôt, partage des données simulé entre deux contextes, pagination, bulles sans pictogramme, injection HTML, signalement, lecture aléatoire.');
  }finally{await browser.close();server.close();}
 })().catch(err=>{console.error(err);server.close();process.exitCode=1;});

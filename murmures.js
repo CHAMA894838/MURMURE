@@ -56,10 +56,9 @@ function card(item) {
   const article=document.createElement('article');
   article.className='murmur';article.dataset.expires=item.expiresAt;article.dataset.id=item.id;
   const line=document.createElement('p');line.className='murmure-text';
-  const icon=document.createElement('span');icon.className='murmure-icon';icon.setAttribute('aria-hidden','true');
   const message=document.createElement('span');message.className='message';
   // Ne jamais injecter les textes anonymes comme HTML.
-  message.textContent=item.text;line.append(icon,message);
+  message.textContent=item.text;line.append(message);
   const report=document.createElement('button');report.className='report';report.type='button';report.textContent='Signaler';
   report.setAttribute('aria-label','Signaler ce murmure');
   report.addEventListener('click',async()=>{
