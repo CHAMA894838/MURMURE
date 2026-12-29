@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Écrire un murmure</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="murmures.js"></script>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-m.png">
+  <link rel="stylesheet" href="style.css?v=2.1.3">
+  <script type="module" src="murmures.js?v=2.1.4"></script>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"></div>
   <main class="container">
     <h2>Écris ton murmure</h2>
     <form id="write-form">
       <label class="sr-only" for="murmureInput">Ton murmure</label>
       <textarea id="murmureInput" name="text" rows="5" maxlength="600" required placeholder="Laisse ton mot, ton rêve ou ta prière..." aria-describedby="write-note"></textarea>
-      <p class="subtle" id="write-note">Anonyme et public pendant 3 jours. Sans coordonnées ni noms identifiants.</p>
+      <p class="subtle" id="write-note">Public pendant 3 jours, sans profil. N’indique ni nom, âge précis, école, adresse, contact ou détail intime identifiable. Sans drapeaux ni noms de pays.</p>
       <div class="button-group">
         <button type="submit" class="button" id="submit">Soumettre</button>
         <a href="index.html" class="button">Retour</a>

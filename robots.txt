@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://murmure-xi.vercel.app/sitemap.xml

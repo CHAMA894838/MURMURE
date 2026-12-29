@@ -1,3 +1,5 @@
+import {installSky} from './sky.js?v=2.1.3';
+const recolorSky=installSky();
 const $ = id => document.getElementById(id);
 let clockOffset=0;
 function updateClock(now){ if(now) clockOffset=Date.parse(now)-Date.now(); }
@@ -20,7 +22,7 @@ if(share) share.addEventListener('click',async()=>{
   url.pathname=url.pathname.replace(/index\.html$/,''); url.search='';url.hash='';
   const status=$('share-status');
   try {
-    if(navigator.share){await navigator.share({title:'MURMURES',text:'Quelques mots, en silence.',url:url.href});return;}
+    if(navigator.share){await navigator.share({title:'MURMURES',text:'Je te laisse cet espace. 🤍',url:url.href});return;}
     await navigator.clipboard.writeText(url.href);
     status.textContent='Lien copié !';
   }catch(e){
@@ -30,24 +32,33 @@ if(share) share.addEventListener('click',async()=>{
   }
 });
 const form=$('write-form');
+let accepting=true;
+if(form) request('?mode=config').then(result=>{
+  if(result.accepting===false){
+    accepting=false;
+    $('submit').disabled=true;
+    $('write-status').textContent='Les dépôts sont en pause. Tu peux toujours lire les murmures.';
+  }
+}).catch(()=>{});
+
 if(form) form.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!accepting)return;
   const field=$('murmureInput'),button=$('submit'),status=$('write-status');
   button.disabled=true; status.textContent='Un instant…';
   try {
     await request('',{text:field.value});
     field.value='';status.textContent='Ton murmure a trouvé sa place, pour trois jours.';
   }catch(error){status.textContent=error.message;}
-  finally{button.disabled=false;}
+  finally{button.disabled=!accepting;}
 });
 function card(item) {
   const article=document.createElement('article');
   article.className='murmur';article.dataset.expires=item.expiresAt;article.dataset.id=item.id;
   const line=document.createElement('p');line.className='murmure-text';
-  const icon=document.createElement('span');icon.className='murmure-icon';icon.setAttribute('aria-hidden','true');
   const message=document.createElement('span');message.className='message';
   // Ne jamais injecter les textes anonymes comme HTML.
-  message.textContent=item.text;line.append(icon,message);
+  message.textContent=item.text;line.append(message);
   const report=document.createElement('button');report.className='report';report.type='button';report.textContent='Signaler';
   report.setAttribute('aria-label','Signaler ce murmure');
   report.addEventListener('click',async()=>{
@@ -112,4 +123,47 @@ function removeExpired(){
 if(wall||reader){
   setInterval(removeExpired,1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){removeExpired();if(wall&&!busy)loadWall(true);if(reader&&!another.disabled)readOne();}});
+}
+
+// Les mots restent prioritaires. Si la météo est indisponible, aucune erreur ne gêne la navigation.
+const weather=$('weather');
+// Un ciel d'attente explicite et visible dès l'ouverture, puis la météo réelle.
+document.body.dataset.weather='attente';
+const weatherDescriptions=Object.freeze({
+  attente:['En suspension','Le ciel prend couleur au fil des murmures.'],
+  eclaircie:['Éclaircie','Un peu de lumière traverse les mots.'],
+  brume:['Brume','Tout n’a pas besoin d’être clair aujourd’hui.'],
+  pluie:['Pluie','Même la pluie a le droit de tomber.'],
+  souffle:['Souffle','Quelque chose de nouveau prend doucement l’air.'],
+  accalmie:['Accalmie','Les mots trouvent un endroit où se poser.'],
+  changeant:['Ciel changeant','Plusieurs saisons se rencontrent en silence.']
+});
+// Une lecture de l'état collectif au chargement, puis toutes les deux minutes
+// sur l'accueil et le mur visibles. Aucun appel de modération ni d'IA ajouté.
+const weatherInterval=120000;
+let lastWeatherCheck=0,weatherBusy=false;
+async function loadWeather(force=false){
+  if(weatherBusy||(!force&&Date.now()-lastWeatherCheck<weatherInterval))return;
+  weatherBusy=true;
+  lastWeatherCheck=Date.now();
+  try {
+    const result=await request('?mode=weather');
+    const state=Object.hasOwn(weatherDescriptions,result.weather)?result.weather:'attente';
+    if(document.body.dataset.weather!==state){
+      document.body.dataset.weather=state;
+      recolorSky();
+    }
+    if(weather){
+      weather.dataset.weather=state;
+      const [name,phrase]=weatherDescriptions[state];
+      if($('weather-name').textContent!==name)$('weather-name').textContent=name;
+      if($('weather-phrase').textContent!==phrase)$('weather-phrase').textContent=phrase;
+    }
+  }catch{/* En cas de panne, conserver le dernier ciel connu ou le ciel neutre. */}
+  finally{weatherBusy=false;}
+}
+loadWeather(true);
+if(weather){
+  setInterval(()=>{if(!document.hidden)loadWeather();},weatherInterval);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWeather();});
 }
